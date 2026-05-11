@@ -4,241 +4,274 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lucas Pereira Alves · Analista de Compras</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cabinet+Grotesk:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root {
-  --ink: #0a0a0a;
-  --paper: #f5f0e8;
-  --cream: #ede8dc;
-  --accent: #c8392b;
-  --accent2: #e8a020;
-  --mid: #6b6457;
-  --light: #b8b0a0;
-  --border: #d8d0c0;
-  --r: 4px;
-  --admin: #7c3aed;
-}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
-body{font-family:'Cabinet Grotesk',sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.6;overflow-x:hidden;}
-
-/* ── ADMIN BADGE ── */
-#admin-badge {
-  position:fixed;bottom:20px;left:20px;z-index:9999;
-  display:none;
-  background:var(--admin);color:#fff;
-  font-size:11px;font-weight:700;letter-spacing:1px;
-  padding:7px 14px;border-radius:20px;
-  box-shadow:0 4px 16px rgba(124,58,237,0.4);
-  cursor:pointer;
-  font-family:'Cabinet Grotesk',sans-serif;
+:root{
+  --bg:#080808;--surface:#0f0f0f;--card:#141414;--card2:#1c1c1c;
+  --border:#1e1e1e;--border2:#262626;--border3:#333;
+  --text:#f0f0f0;--text2:#bbb;--muted:#777;--dim:#444;
+  --red:#e63946;--red2:#c8392b;--red-dim:rgba(230,57,70,0.1);
+  --blue:#2563eb;--blue2:#1d4ed8;--blue-bright:#3b82f6;--blue-dim:rgba(37,99,235,0.1);
+  --admin:#7c3aed;
 }
-#admin-badge.show{display:block;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--red);border-radius:2px}
 
-/* ── SAVE BAR ── */
+/* ─── LOADING ─── */
+#loading{position:fixed;inset:0;background:var(--bg);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 0.6s;}
+#loading.fade{opacity:0;pointer-events:none;}
+.ld-logo{font-family:'Bebas Neue',sans-serif;font-size:52px;color:#fff;letter-spacing:8px;}
+.ld-logo span{color:var(--red);}
+.ld-bar{width:220px;height:2px;background:#181818;border-radius:2px;overflow:hidden;}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--blue));width:0%;transition:width 0.5s ease;}
+.ld-txt{font-size:10px;color:var(--dim);letter-spacing:3px;text-transform:uppercase;}
+
+/* ─── ADMIN UI ─── */
 #save-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,var(--admin),#a855f7);transform:scaleX(0);transform-origin:left;transition:transform 0.4s,opacity 0.5s;opacity:0;}
-#save-bar.saving{transform:scaleX(0.6);opacity:1;}
-#save-bar.saved{transform:scaleX(1);}
-#save-bar.done{opacity:0;}
-
-/* ── TOAST ── */
-#toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--ink);color:var(--paper);border-left:3px solid var(--accent);padding:10px 18px;border-radius:var(--r);font-size:13px;opacity:0;transform:translateY(8px);transition:opacity 0.3s,transform 0.3s;pointer-events:none;font-family:'Cabinet Grotesk',sans-serif;}
+#save-bar.saving{transform:scaleX(0.6);opacity:1;}#save-bar.saved{transform:scaleX(1);}#save-bar.done{opacity:0;}
+#toast{position:fixed;bottom:72px;right:24px;z-index:9999;background:var(--card2);color:var(--text);border-left:3px solid var(--red);padding:11px 18px;border-radius:4px;font-size:13px;opacity:0;transform:translateY(8px);transition:opacity 0.3s,transform 0.3s;pointer-events:none;}
 #toast.show{opacity:1;transform:translateY(0);}
+#admin-badge{position:fixed;bottom:20px;left:20px;z-index:9999;display:none;background:var(--admin);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;padding:7px 14px;border-radius:20px;box-shadow:0 4px 16px rgba(124,58,237,0.4);cursor:pointer;}
+#admin-badge.show{display:block;}
+#admin-save{position:fixed;bottom:20px;right:20px;z-index:9999;display:none;background:var(--admin);color:#fff;border:none;border-radius:4px;padding:10px 20px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(124,58,237,0.4);transition:background 0.2s;}
+body.admin-mode #admin-save{display:block;}
+#admin-save:hover{background:#6d28d9;}
 
-/* ── LOGIN MODAL ── */
-#login-modal{position:fixed;inset:0;z-index:10000;background:rgba(10,10,10,0.85);display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+/* ─── LOGIN ─── */
+#login-modal{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
 #login-modal.show{display:flex;}
-.login-box{background:var(--paper);border-radius:8px;padding:40px;width:340px;box-shadow:0 24px 60px rgba(0,0,0,0.5);}
-.login-box h3{font-family:'Bebas Neue',sans-serif;font-size:28px;margin-bottom:4px;}
-.login-box p{font-size:13px;color:var(--mid);margin-bottom:24px;}
-.login-box input{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:var(--r);font-family:'Cabinet Grotesk',sans-serif;font-size:14px;outline:none;background:#fff;margin-bottom:12px;transition:border-color 0.2s;}
+.login-box{background:var(--card);border:1px solid var(--border3);border-radius:10px;padding:40px;width:340px;}
+.login-box h3{font-family:'Bebas Neue',sans-serif;font-size:34px;margin-bottom:4px;}
+.login-box p{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.login-box input{width:100%;padding:12px 14px;border:1px solid var(--border2);border-radius:4px;font-family:'Syne',sans-serif;font-size:14px;outline:none;background:var(--surface);color:var(--text);margin-bottom:12px;transition:border-color 0.2s;}
 .login-box input:focus{border-color:var(--admin);}
-.login-box input.error{border-color:var(--accent);}
+.login-box input.error{border-color:var(--red);}
 .login-btns{display:flex;gap:10px;}
-.btn-admin{background:var(--admin);color:#fff;border:none;border-radius:var(--r);padding:11px 22px;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;flex:1;transition:background 0.2s;}
+.btn-admin{background:var(--admin);color:#fff;border:none;border-radius:4px;padding:12px 22px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;flex:1;transition:background 0.2s;}
 .btn-admin:hover{background:#6d28d9;}
-.btn-cancel{background:transparent;color:var(--mid);border:1px solid var(--border);border-radius:var(--r);padding:11px 18px;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;cursor:pointer;}
-.login-err{font-size:12px;color:var(--accent);margin-top:8px;display:none;}
+.btn-cancel{background:transparent;color:var(--muted);border:1px solid var(--border2);border-radius:4px;padding:12px 18px;font-family:'Syne',sans-serif;font-size:13px;cursor:pointer;}
+.login-err{font-size:12px;color:var(--red);margin-top:8px;display:none;}
 
-/* ── EDITABLE (admin only) ── */
+/* ─── EDITABLE ─── */
 .editable{outline:none;border-radius:2px;transition:background 0.15s;}
 body.admin-mode .editable{cursor:text;}
 body.admin-mode .editable:hover{background:rgba(124,58,237,0.08);}
 body.admin-mode .editable:focus{background:rgba(124,58,237,0.13);box-shadow:0 0 0 2px rgba(124,58,237,0.3);}
-.edit-hint{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--admin);opacity:0;display:block;margin-bottom:3px;font-weight:700;transition:opacity 0.2s;pointer-events:none;}
+.edit-hint{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--admin);opacity:0;display:block;margin-bottom:3px;font-weight:700;transition:opacity 0.2s;pointer-events:none;}
 body.admin-mode .eg:hover .edit-hint{opacity:1;}
 
-/* ── NAV ── */
-nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:56px;background:var(--ink);border-bottom:3px solid var(--accent);}
-.nav-brand{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--paper);letter-spacing:2px;}
-.nav-links{display:flex;gap:24px;align-items:center;}
-.nav-links a{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--light);text-decoration:none;transition:color 0.2s;}
-.nav-links a:hover{color:var(--paper);}
-.nav-admin-btn{background:none;border:1px solid #333;border-radius:3px;padding:5px 12px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#555;font-family:'Cabinet Grotesk',sans-serif;cursor:pointer;transition:all 0.2s;}
-.nav-admin-btn:hover{border-color:#555;color:#aaa;}
-body.admin-mode .nav-admin-btn{border-color:var(--admin);color:#a78bfa;}
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 56px;height:56px;background:rgba(8,8,8,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:19px;color:#fff;letter-spacing:4px;}
+.nav-logo span{color:var(--red);}
+.nav-links{display:flex;gap:28px;align-items:center;}
+.nav-links a{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s;font-weight:600;}
+.nav-links a:hover{color:var(--text);}
+.btn-nav-admin{background:none;border:1px solid var(--border2);border-radius:3px;padding:5px 12px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;font-weight:700;}
+.btn-nav-admin:hover{border-color:var(--dim);color:var(--muted);}
+body.admin-mode .btn-nav-admin{border-color:var(--admin);color:#a78bfa;}
 
-/* ── LOADING ── */
-#loading{position:fixed;inset:0;background:var(--ink);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity 0.5s;}
-#loading.fade{opacity:0;pointer-events:none;}
-.ld-logo{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--paper);letter-spacing:3px;}
-.ld-bar{width:200px;height:2px;background:#222;border-radius:2px;overflow:hidden;}
-.ld-fill{height:100%;background:var(--accent);width:0%;transition:width 0.6s ease;}
-.ld-txt{font-size:12px;color:#555;letter-spacing:1px;}
-
-/* ── HERO ── */
-.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding-top:56px;}
-.hero-left{background:var(--ink);padding:72px 56px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
-.hero-left::after{content:'';position:absolute;right:-40px;top:50%;transform:translateY(-50%);width:80px;height:80px;background:var(--accent);clip-path:polygon(0 0,100% 50%,0 100%);z-index:10;}
-.hero-eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
-.hero-eyebrow::before{content:'';display:block;width:32px;height:2px;background:var(--accent);}
-.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,88px);color:var(--paper);line-height:0.95;margin-bottom:8px;}
-.hero-role{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,3.5vw,44px);color:var(--accent2);margin-bottom:28px;}
-.hero-bio{font-size:15px;color:var(--light);max-width:380px;line-height:1.7;margin-bottom:40px;}
+/* ─── HERO ─── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.15fr 0.85fr;padding-top:56px;position:relative;}
+.hero::before{content:'';position:absolute;inset:56px 0 0 0;background:radial-gradient(ellipse 55% 70% at 22% 50%,rgba(230,57,70,0.05) 0%,transparent 65%),radial-gradient(ellipse 45% 60% at 78% 50%,rgba(37,99,235,0.06) 0%,transparent 65%);pointer-events:none;}
+.hero-left{padding:88px 72px 88px 64px;display:flex;flex-direction:column;justify-content:center;position:relative;}
+.hero-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:24px;display:flex;align-items:center;gap:12px;}
+.hero-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--red);}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(72px,9.5vw,120px);color:#fff;line-height:0.9;margin-bottom:18px;letter-spacing:-2px;}
+.hero-name .r{color:var(--red);}
+.hero-role{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,3vw,38px);color:var(--blue-bright);margin-bottom:28px;letter-spacing:1px;}
+.hero-bio{font-size:15px;color:var(--muted);max-width:420px;line-height:1.85;margin-bottom:40px;}
 .hero-tags{display:flex;flex-wrap:wrap;gap:8px;}
-.htag{font-size:11px;font-weight:700;padding:4px 12px;border-radius:2px;background:rgba(245,240,232,0.08);border:1px solid rgba(245,240,232,0.15);color:var(--paper);}
-.hero-right{background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:72px 56px;gap:24px;}
+.htag{font-size:10px;font-weight:700;padding:5px 13px;border-radius:2px;border:1px solid var(--border2);color:var(--text2);letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;cursor:default;}
+.htag:hover{border-color:var(--red);color:var(--red);}
+.hero-right{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:88px 56px;gap:32px;border-left:1px solid var(--border);}
 
-/* ── PHOTO ── */
-.photo-wrap{width:220px;height:220px;border-radius:50%;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--accent);position:relative;overflow:hidden;background:var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* ─── PHOTO ─── */
+.photo-wrap{width:210px;height:210px;border-radius:50%;border:2px solid var(--border2);box-shadow:0 0 0 8px rgba(230,57,70,0.07),0 0 50px rgba(37,99,235,0.08);position:relative;overflow:hidden;background:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .photo-wrap img{width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0;}
 .photo-wrap img.loaded{display:block;}
-.photo-wrap .ph-ph{font-size:48px;opacity:0.25;}
-.photo-wrap .ph-ov{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;text-align:center;padding:8px;opacity:0;transition:opacity 0.2s;}
+.ph-ph{font-size:48px;opacity:0.12;}
+.ph-ov{position:absolute;inset:0;background:rgba(0,0,0,0.72);color:#fff;font-size:11px;text-align:center;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;letter-spacing:1px;text-transform:uppercase;}
 body.admin-mode .photo-wrap{cursor:pointer;}
 body.admin-mode .photo-wrap:hover .ph-ov{opacity:1;}
 .photo-wrap input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;display:none;z-index:2;}
 body.admin-mode .photo-wrap input[type=file]{display:block;}
 
-/* ── KPIS ── */
-.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;}
-.kpi-box{background:var(--ink);border-radius:var(--r);padding:18px 20px;text-align:center;}
-.kpi-n{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent2);line-height:1;}
-.kpi-l{font-size:11px;color:var(--light);margin-top:4px;}
+/* ─── KPI ─── */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px;}
+.kpi-box{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:18px;text-align:center;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.kpi-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--red);}
+.kpi-box:nth-child(2)::before,.kpi-box:nth-child(4)::before{background:var(--blue);}
+.kpi-box:hover{border-color:var(--border3);}
+.kpi-n{font-family:'Bebas Neue',sans-serif;font-size:36px;color:#fff;line-height:1;}
+.kpi-l{font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.3px;}
 
-/* ── SECTIONS ── */
-section{padding:88px 56px;}
-.sec-label{display:inline-flex;align-items:center;gap:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:12px;}
-.sec-label::before{content:'';display:block;width:24px;height:2px;background:var(--accent);}
-h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5vw,60px);color:var(--ink);line-height:1;margin-bottom:8px;}
-.sec-sub{font-size:15px;color:var(--mid);margin-bottom:48px;}
+/* ─── SECTIONS ─── */
+section{padding:100px 64px;}
+.sec-label{display:inline-flex;align-items:center;gap:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:12px;}
+.sec-label::before{content:'';display:block;width:20px;height:1px;background:var(--red);}
+.sec-label.blue{color:var(--blue-bright);}
+.sec-label.blue::before{background:var(--blue-bright);}
+h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,6.5vw,80px);color:#fff;line-height:0.92;margin-bottom:12px;}
+.sec-sub{font-size:15px;color:var(--muted);margin-bottom:56px;max-width:580px;}
 
-/* ── SOBRE ── */
-.sobre-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
-.sobre-text{font-size:16px;color:var(--ink);line-height:1.8;}
-.sobre-text p{margin-bottom:16px;}
-.sobre-right{display:flex;flex-direction:column;gap:12px;}
-.info-row{display:flex;gap:12px;align-items:center;padding:14px 18px;background:var(--cream);border:1px solid var(--border);border-radius:var(--r);}
+/* ─── SOBRE ─── */
+#sobre{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.sobre-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start;}
+.sobre-text{font-size:16px;color:var(--text2);line-height:1.9;}
+.sobre-text p{margin-bottom:20px;}
+.sobre-right{display:flex;flex-direction:column;gap:10px;}
+.info-row{display:flex;gap:14px;align-items:center;padding:14px 18px;background:var(--card);border:1px solid var(--border2);border-radius:6px;transition:border-color 0.2s;}
+.info-row:hover{border-color:var(--border3);}
 .info-icon{font-size:18px;flex-shrink:0;}
-.info-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mid);}
-.info-val{font-size:14px;font-weight:700;color:var(--ink);}
-
-/* ── WHATSAPP BTN ── */
-.wpp-btn{display:inline-flex;align-items:center;gap:10px;background:#25d366;color:#fff;border:none;border-radius:var(--r);padding:13px 22px;font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;transition:background 0.2s;margin-top:8px;}
-.wpp-btn:hover{background:#1da851;}
+.info-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.info-val{font-size:14px;font-weight:700;color:#fff;}
+.wpp-btn{display:inline-flex;align-items:center;gap:10px;background:#25d366;color:#fff;border:none;border-radius:4px;padding:14px 26px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;transition:background 0.2s,transform 0.2s;margin-top:12px;}
+.wpp-btn:hover{background:#1da851;transform:translateY(-2px);}
 .wpp-btn svg{width:20px;height:20px;fill:#fff;flex-shrink:0;}
 
-/* ── PROJETOS ── */
-#projetos{background:var(--ink);}
-#projetos h2{color:var(--paper);}
-#projetos .sec-sub{color:var(--light);}
-#projetos .sec-label{color:var(--accent2);}
-#projetos .sec-label::before{background:var(--accent2);}
-.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;}
-.proj-card{background:#141414;border:1px solid #2a2a2a;border-radius:var(--r);overflow:hidden;transition:transform 0.2s,border-color 0.2s;display:flex;flex-direction:column;}
-.proj-card:hover{transform:translateY(-3px);border-color:#404040;}
-
-/* CARD IMG */
-.proj-img-wrap{height:170px;background:#1a1a1a;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid #2a2a2a;}
-.proj-img-wrap img{width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0;}
-.proj-img-wrap img.loaded{display:block;}
-.proj-img-wrap .pi-icon{font-size:28px;opacity:0.15;z-index:1;}
-.proj-img-wrap .pi-hint{font-size:11px;color:#353535;margin-top:6px;z-index:1;}
-.proj-img-wrap .pi-ov{position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s;font-size:12px;color:#fff;letter-spacing:1px;text-transform:uppercase;z-index:3;}
-body.admin-mode .proj-img-wrap{cursor:pointer;}
-body.admin-mode .proj-img-wrap:hover .pi-ov{opacity:1;}
-.proj-img-wrap input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;display:none;z-index:4;}
-body.admin-mode .proj-img-wrap input[type=file]{display:block;}
-
-.proj-body{padding:20px;flex:1;display:flex;flex-direction:column;gap:8px;}
-.proj-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
-.proj-name{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--paper);line-height:1.1;}
-.badge{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:2px;font-weight:700;white-space:nowrap;flex-shrink:0;margin-top:2px;}
-.badge-done{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(52,211,153,0.25);}
-.badge-wip{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.25);}
-.proj-desc{font-size:13px;color:#8a8a8a;line-height:1.65;flex:1;}
-.proj-impact{font-size:12px;color:#c8a060;border-left:2px solid var(--accent2);padding-left:10px;line-height:1.5;}
-.proj-techs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
-.tech{font-size:10px;font-weight:700;padding:3px 8px;border-radius:2px;background:#202020;border:1px solid #333;color:#aaa;}
-.proj-del{background:none;border:none;color:#2a2a2a;cursor:pointer;font-size:11px;padding:2px 6px;border-radius:2px;transition:color 0.2s;margin-top:4px;align-self:flex-end;font-family:'Cabinet Grotesk',sans-serif;display:none;}
+/* ─── PROJETOS ─── */
+#projetos{background:var(--bg);}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.proj-card{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:transform 0.25s,border-color 0.25s,box-shadow 0.25s;display:flex;flex-direction:column;}
+.proj-card:hover{transform:translateY(-5px);border-color:var(--border3);box-shadow:0 16px 48px rgba(0,0,0,0.5);}
+.pc-img-wrap{height:165px;background:var(--card2);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid var(--border);}
+.pc-img-wrap img{width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0;}
+.pc-img-wrap img.loaded{display:block;}
+.pc-icon{font-size:32px;opacity:0.18;z-index:1;}
+.pc-count{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.75);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:3px;letter-spacing:1px;}
+.pc-ov{position:absolute;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.25s;}
+.proj-card:hover .pc-ov{opacity:1;}
+.pc-ov-label{font-size:11px;color:#fff;letter-spacing:2px;text-transform:uppercase;font-weight:700;border:1px solid rgba(255,255,255,0.25);padding:8px 18px;border-radius:3px;}
+.pc-body{padding:18px;flex:1;display:flex;flex-direction:column;gap:8px;}
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.pc-name{font-family:'Bebas Neue',sans-serif;font-size:20px;color:#fff;line-height:1.1;}
+.badge{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:2px;font-weight:700;white-space:nowrap;flex-shrink:0;margin-top:2px;}
+.badge-done{background:rgba(16,185,129,0.1);color:#34d399;border:1px solid rgba(52,211,153,0.2);}
+.badge-wip{background:rgba(245,158,11,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2);}
+.pc-desc{font-size:13px;color:var(--muted);line-height:1.65;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.pc-techs{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+.tech{font-size:10px;font-weight:700;padding:3px 8px;border-radius:2px;background:var(--card2);border:1px solid var(--border2);color:var(--muted);letter-spacing:0.3px;}
+.proj-del{background:none;border:none;color:var(--border3);cursor:pointer;font-size:11px;padding:2px 6px;border-radius:2px;transition:color 0.2s;margin-top:4px;align-self:flex-end;font-family:'Syne',sans-serif;font-weight:700;display:none;}
 body.admin-mode .proj-del{display:block;}
-.proj-del:hover{color:var(--accent);}
-
-/* ADD CARD */
+.proj-del:hover{color:var(--red);}
 .add-card-wrap{margin-top:28px;display:none;justify-content:center;}
 body.admin-mode .add-card-wrap{display:flex;}
-.add-card-wrap button{background:transparent;color:#444;border:1px dashed #333;border-radius:var(--r);padding:12px 28px;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;}
-.add-card-wrap button:hover{color:var(--paper);border-color:#666;}
+.add-card-wrap button{background:transparent;color:var(--dim);border:1px dashed var(--border2);border-radius:4px;padding:12px 36px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:1px;}
+.add-card-wrap button:hover{color:var(--text);border-color:var(--border3);}
 
-/* ── SKILLS ── */
-#habilidades{background:var(--cream);}
-.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
-.skill-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;}
-.skill-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
-.sk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-.sk-name{font-size:14px;font-weight:700;color:var(--ink);}
-.sk-bar{height:3px;background:var(--border);border-radius:4px;overflow:hidden;}
-.sk-fill{height:100%;border-radius:4px;}
+/* ─── PROJECT MODAL ─── */
+#proj-modal{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,0.9);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:20px;}
+#proj-modal.show{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--border2);border-radius:12px;width:100%;max-width:860px;max-height:92vh;overflow-y:auto;position:relative;animation:min 0.28s ease;}
+@keyframes min{from{opacity:0;transform:scale(0.96) translateY(12px)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:14px;right:14px;z-index:10;background:var(--card2);border:1px solid var(--border2);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:15px;transition:all 0.2s;}
+.modal-close:hover{color:#fff;border-color:var(--border3);}
 
-/* ── TIMELINE ── */
-#evolucao{background:var(--paper);}
-.tl{max-width:760px;position:relative;}
-.tl::before{content:'';position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--border);}
-.tl-item{display:flex;gap:32px;margin-bottom:44px;position:relative;}
-.tl-left{flex-shrink:0;width:32px;display:flex;flex-direction:column;align-items:center;}
-.tl-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:14px;position:relative;z-index:1;}
-.tl-right{flex:1;padding-top:4px;}
-.tl-date{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px;}
-.tl-title{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--ink);margin-bottom:8px;}
-.tl-body{font-size:14px;color:var(--mid);line-height:1.65;margin-bottom:10px;}
+/* Gallery */
+.modal-gallery{width:100%;height:380px;background:var(--card2);position:relative;overflow:hidden;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border);}
+.mg-empty{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.mg-empty-icon{font-size:52px;opacity:0.12;}
+.mg-empty-label{font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;}
+.mg-img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:none;}
+.mg-img.active{display:block;}
+.mg-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.65);border:1px solid rgba(255,255,255,0.1);color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:background 0.2s;z-index:5;}
+.mg-arrow:hover{background:rgba(0,0,0,0.92);}
+#mg-prev{left:14px;}#mg-next{right:14px;}
+.mg-counter{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.72);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;}
+
+/* Thumbnails */
+.mg-thumbs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;background:var(--card2);border-bottom:1px solid var(--border);min-height:60px;align-items:center;}
+.mg-thumbs:empty{display:none;}
+.mg-thumb{width:56px;height:42px;border-radius:4px;object-fit:cover;cursor:pointer;opacity:0.45;border:2px solid transparent;flex-shrink:0;transition:all 0.2s;}
+.mg-thumb.active{opacity:1;border-color:var(--red);}
+.mg-thumb:hover{opacity:0.8;}
+.mg-add-btn{display:none;background:var(--card);border:1px dashed var(--border2);border-radius:4px;width:56px;height:42px;cursor:pointer;align-items:center;justify-content:center;font-size:18px;color:var(--muted);flex-shrink:0;transition:all 0.2s;position:relative;}
+body.admin-mode .mg-add-btn{display:flex;}
+.mg-add-btn:hover{border-color:var(--red);color:var(--red);}
+.mg-add-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.mg-del-btn{display:none;position:absolute;bottom:8px;left:14px;background:rgba(230,57,70,0.85);color:#fff;border:none;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:4px 10px;border-radius:3px;cursor:pointer;letter-spacing:1px;}
+body.admin-mode .mg-del-btn{display:block;}
+.mg-del-btn:hover{background:var(--red2);}
+
+/* Modal body */
+.modal-body{padding:32px 36px;}
+.modal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;}
+.modal-name-wrap{flex:1;}
+.modal-name{font-family:'Bebas Neue',sans-serif;font-size:42px;color:#fff;line-height:0.95;}
+.modal-name .editable{display:block;}
+.modal-desc{font-size:15px;color:var(--text2);line-height:1.85;margin-bottom:20px;}
+.modal-impact{background:var(--card2);border-left:3px solid var(--blue-bright);padding:14px 18px;border-radius:0 6px 6px 0;margin-bottom:24px;font-size:14px;color:#93c5fd;line-height:1.65;}
+.modal-techs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.modal-tech{font-size:10px;font-weight:700;padding:5px 12px;border-radius:3px;background:var(--card2);border:1px solid var(--border2);color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;}
+.modal-admin-row{display:none;padding-top:20px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;}
+body.admin-mode .modal-admin-row{display:flex;}
+.m-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:4px;padding:7px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;}
+.m-btn:hover{border-color:var(--admin);color:#a78bfa;}
+.m-btn-red:hover{border-color:var(--red);color:var(--red);}
+
+/* ─── SKILLS ─── */
+#habilidades{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px;}
+.skill-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:18px 20px;position:relative;overflow:hidden;}
+.skill-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);}
+.sk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sk-name{font-size:14px;font-weight:700;color:#fff;}
+.sk-level{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.sk-bar{height:2px;background:var(--border2);border-radius:4px;overflow:hidden;}
+.sk-fill{height:100%;border-radius:4px;width:0%;transition:width 1.2s cubic-bezier(0.16,1,0.3,1);}
+
+/* ─── TIMELINE ─── */
+#evolucao{background:var(--bg);}
+.tl{max-width:740px;position:relative;}
+.tl::before{content:'';position:absolute;left:15px;top:8px;bottom:24px;width:1px;background:var(--border2);}
+.tl-item{display:flex;gap:36px;margin-bottom:52px;position:relative;}
+.tl-left{flex-shrink:0;width:32px;}
+.tl-dot{width:32px;height:32px;border-radius:50%;border:1px solid var(--border2);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px;position:relative;z-index:1;}
+.tl-right{flex:1;padding-top:2px;}
+.tl-date{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:6px;}
+.tl-title{font-family:'Bebas Neue',sans-serif;font-size:30px;color:#fff;margin-bottom:10px;}
+.tl-body{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:12px;}
 .tl-tags{display:flex;flex-wrap:wrap;gap:6px;}
-.tl-tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:2px;background:var(--ink);color:var(--paper);}
+.tl-tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:2px;background:var(--card);border:1px solid var(--border2);color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;}
 
-/* ── CONTATO ── */
-#contato{background:var(--ink);}
-#contato h2{color:var(--paper);}
-#contato .sec-sub{color:var(--light);}
-#contato .sec-label{color:var(--accent);}
-#contato .sec-label::before{background:var(--accent);}
-.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;}
-.c-cards{display:flex;flex-direction:column;gap:12px;}
-.c-card{display:flex;gap:14px;align-items:center;padding:14px 18px;background:#141414;border:1px solid #2a2a2a;border-radius:var(--r);}
+/* ─── CONTACT ─── */
+#contato{background:var(--surface);border-top:1px solid var(--border);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
+.c-cards{display:flex;flex-direction:column;gap:10px;}
+.c-card{display:flex;gap:14px;align-items:center;padding:14px 18px;background:var(--card);border:1px solid var(--border2);border-radius:6px;transition:border-color 0.2s;}
+.c-card:hover{border-color:var(--border3);}
 .c-icon{font-size:18px;flex-shrink:0;}
-.c-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#555;}
-.c-val{font-size:14px;font-weight:700;color:var(--paper);}
+.c-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.c-val{font-size:14px;font-weight:700;color:#fff;}
 .c-right{display:flex;flex-direction:column;gap:20px;justify-content:center;}
-.c-right p{font-size:14px;color:var(--light);line-height:1.7;}
+.c-right p{font-size:15px;color:var(--muted);line-height:1.85;}
 
-/* ── FOOTER ── */
-footer{background:#050505;border-top:1px solid #1a1a1a;padding:24px 56px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#404040;}
+/* ─── FOOTER ─── */
+footer{background:#040404;border-top:1px solid var(--border);padding:24px 64px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim);letter-spacing:1px;}
 
-/* ── ADMIN SAVE BTN ── */
-#admin-save{position:fixed;bottom:20px;right:20px;z-index:9999;display:none;background:var(--admin);color:#fff;border:none;border-radius:var(--r);padding:10px 20px;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(124,58,237,0.4);transition:background 0.2s;}
-body.admin-mode #admin-save{display:block;}
-#admin-save:hover{background:#6d28d9;}
+/* ─── REVEAL ─── */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity 0.65s ease,transform 0.65s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-d1{transition-delay:0.1s;}
+.reveal-d2{transition-delay:0.2s;}
+.reveal-d3{transition-delay:0.3s;}
 
-/* ── MOBILE ── */
+/* ─── MOBILE ─── */
 @media(max-width:900px){
   nav{padding:0 20px;}
   .nav-links>a{display:none;}
   .hero{grid-template-columns:1fr;}
-  .hero-left{padding:64px 24px 48px;}
-  .hero-left::after{display:none;}
-  .hero-right{padding:48px 24px;}
-  .sobre-grid{grid-template-columns:1fr;}
-  section{padding:60px 24px;}
-  .contact-grid{grid-template-columns:1fr;}
-  footer{padding:24px;flex-direction:column;gap:8px;}
+  .hero-left{padding:60px 24px 40px;}
+  .hero-right{padding:40px 24px;border-left:none;border-top:1px solid var(--border);}
+  .sobre-grid{grid-template-columns:1fr;gap:36px;}
+  section{padding:72px 24px;}
+  .contact-grid{grid-template-columns:1fr;gap:36px;}
+  footer{padding:20px 24px;flex-direction:column;gap:6px;text-align:center;}
+  .modal-body{padding:20px 24px;}
+  .modal-gallery{height:260px;}
 }
 </style>
 </head>
@@ -246,39 +279,100 @@ body.admin-mode #admin-save{display:block;}
 
 <!-- LOADING -->
 <div id="loading">
-  <div class="ld-logo">PORTFÓLIO</div>
+  <div class="ld-logo">LUCAS<span>·</span>ALVES</div>
   <div class="ld-bar"><div class="ld-fill" id="lf"></div></div>
   <div class="ld-txt" id="lt">Carregando...</div>
 </div>
 
-<!-- BARS / TOAST -->
+<!-- ADMIN HELPERS -->
 <div id="save-bar"></div>
 <div id="toast"></div>
+<div id="admin-badge" onclick="logoutAdmin()">✏ Admin ativo — clique para sair</div>
+<button id="admin-save" onclick="saveAll()">💾 Salvar alterações</button>
 
-<!-- LOGIN MODAL -->
+<!-- LOGIN -->
 <div id="login-modal">
   <div class="login-box">
     <h3>Modo Admin</h3>
     <p>Digite a senha para editar o portfólio.</p>
     <input type="password" id="pwd-input" placeholder="Senha" onkeydown="if(event.key==='Enter')tryLogin()">
     <div class="login-err" id="login-err">Senha incorreta. Tente novamente.</div>
-    <div class="login-btns" style="margin-top:4px;">
+    <div class="login-btns" style="margin-top:4px">
       <button class="btn-admin" onclick="tryLogin()">Entrar</button>
       <button class="btn-cancel" onclick="closeLogin()">Cancelar</button>
     </div>
   </div>
 </div>
 
+<!-- PROJECT MODAL -->
+<div id="proj-modal" onclick="handleModalBg(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <!-- gallery -->
+    <div class="modal-gallery" id="mg-gallery">
+      <div class="mg-empty" id="mg-empty">
+        <div class="mg-empty-icon" id="mg-icon">📊</div>
+        <div class="mg-empty-label">Sem fotos adicionadas</div>
+      </div>
+      <button class="mg-arrow" id="mg-prev" onclick="galleryNav(-1)" style="display:none">&#8249;</button>
+      <button class="mg-arrow" id="mg-next" onclick="galleryNav(1)" style="display:none">&#8250;</button>
+      <div class="mg-counter" id="mg-counter" style="display:none"></div>
+      <button class="mg-del-btn" id="mg-del-photo" onclick="deleteCurrentPhoto()">✕ Remover foto</button>
+    </div>
+
+    <!-- thumbnails row -->
+    <div class="mg-thumbs" id="mg-thumbs">
+      <div class="mg-add-btn" title="Adicionar fotos" onclick="document.getElementById('mg-file').click()">
+        +
+        <input type="file" id="mg-file" accept="image/*" multiple onchange="handleModalPhoto(event)">
+      </div>
+    </div>
+
+    <!-- body -->
+    <div class="modal-body">
+      <div class="modal-top">
+        <div class="modal-name-wrap">
+          <div class="modal-name eg">
+            <span class="edit-hint">✏ editar</span>
+            <span class="editable" id="modal-name-el" contenteditable="false" onblur="modalBlur('name','modal-name-el')">-</span>
+          </div>
+        </div>
+        <span class="badge" id="modal-badge">-</span>
+      </div>
+
+      <div class="modal-desc eg">
+        <span class="edit-hint">✏ editar descrição</span>
+        <span class="editable" id="modal-desc-el" contenteditable="false" onblur="modalBlur('desc','modal-desc-el')"></span>
+      </div>
+
+      <div class="modal-impact eg">
+        <span class="edit-hint">✏ editar impacto</span>
+        <span class="editable" id="modal-impact-el" contenteditable="false" onblur="modalBlur('impact','modal-impact-el')"></span>
+      </div>
+
+      <div class="modal-techs" id="modal-techs"></div>
+
+      <div class="modal-admin-row" id="modal-admin-row">
+        <button class="m-btn" onclick="toggleModalStatus()">🔄 Trocar status</button>
+        <button class="m-btn" onclick="focusEl('modal-name-el')">✏ Editar título</button>
+        <button class="m-btn" onclick="focusEl('modal-desc-el')">✏ Editar descrição</button>
+        <button class="m-btn" onclick="focusEl('modal-impact-el')">✏ Editar impacto</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- NAV -->
 <nav>
-  <div class="nav-brand">Lucas · Compras</div>
+  <div class="nav-logo">Lucas<span>·</span>Compras</div>
   <div class="nav-links">
     <a href="#sobre">Sobre</a>
     <a href="#projetos">Projetos</a>
     <a href="#habilidades">Skills</a>
     <a href="#evolucao">Evolução</a>
     <a href="#contato">Contato</a>
-    <button class="nav-admin-btn" id="admin-toggle" onclick="toggleAdmin()">⚙ Admin</button>
+    <button class="btn-nav-admin" id="admin-toggle" onclick="toggleAdmin()">⚙ Admin</button>
   </div>
 </nav>
 
@@ -288,7 +382,7 @@ body.admin-mode #admin-save{display:block;}
     <div class="hero-eyebrow">Portfólio Profissional · 2026</div>
     <h1 class="hero-name eg">
       <span class="edit-hint">✏ editar</span>
-      <span class="editable" contenteditable="false" data-key="hero-nome">Lucas<br>Pereira<br>Alves</span>
+      <span class="editable" contenteditable="false" data-key="hero-nome">Lucas<br>Pereira<br><span class="r">Alves</span></span>
     </h1>
     <div class="hero-role eg">
       <span class="edit-hint">✏ editar</span>
@@ -324,7 +418,7 @@ body.admin-mode #admin-save{display:block;}
 <section id="sobre">
   <div class="sec-label">Sobre mim</div>
   <h2>Quem sou eu</h2>
-  <div class="sobre-grid">
+  <div class="sobre-grid reveal">
     <div class="sobre-text eg">
       <span class="edit-hint">✏ editar</span>
       <div class="editable" contenteditable="false" data-key="sobre-texto">
@@ -346,24 +440,24 @@ body.admin-mode #admin-save{display:block;}
 <section id="projetos">
   <div class="sec-label">Portfólio</div>
   <h2>Projetos & Entregas</h2>
-  <p class="sec-sub" id="proj-sub">Projetos reais entregues no setor de Compras.</p>
+  <p class="sec-sub" id="proj-sub">Clique em qualquer projeto para ver detalhes e fotos.</p>
   <div class="proj-grid" id="proj-grid"></div>
   <div class="add-card-wrap"><button onclick="addCard()">+ Adicionar projeto</button></div>
 </section>
 
 <!-- SKILLS -->
 <section id="habilidades">
-  <div class="sec-label">Skills</div>
+  <div class="sec-label blue">Skills</div>
   <h2>Ferramentas & Habilidades</h2>
   <div class="skills-grid">
-    <div class="skill-card"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk1">Power BI</span></span><span style="font-size:11px;font-weight:700;color:#3b82f6">Avançado</span></div><div class="sk-bar"><div class="sk-fill" style="width:90%;background:#2563eb"></div></div></div>
-    <div class="skill-card" style="border-left-color:var(--accent2)"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk2">Excel / VBA</span></span><span style="font-size:11px;font-weight:700;color:var(--accent2)">Avançado</span></div><div class="sk-bar"><div class="sk-fill" style="width:95%;background:var(--accent2)"></div></div></div>
-    <div class="skill-card" style="border-left-color:#8b5cf6"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk3">SQL</span></span><span style="font-size:11px;font-weight:700;color:#8b5cf6">Avançado</span></div><div class="sk-bar"><div class="sk-fill" style="width:85%;background:#8b5cf6"></div></div></div>
-    <div class="skill-card" style="border-left-color:#10b981"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk4">SAP (Compras)</span></span><span style="font-size:11px;font-weight:700;color:#10b981">Avançado</span></div><div class="sk-bar"><div class="sk-fill" style="width:88%;background:#10b981"></div></div></div>
-    <div class="skill-card" style="border-left-color:#10b981"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk5">Python</span></span><span style="font-size:11px;font-weight:700;color:#10b981">Intermediário</span></div><div class="sk-bar"><div class="sk-fill" style="width:70%;background:#10b981"></div></div></div>
-    <div class="skill-card" style="border-left-color:var(--accent)"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk6">Automação de Processos</span></span><span style="font-size:11px;font-weight:700;color:var(--accent)">Avançado</span></div><div class="sk-bar"><div class="sk-fill" style="width:85%;background:var(--accent)"></div></div></div>
-    <div class="skill-card"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk7">Indicadores & KPIs</span></span><span style="font-size:11px;font-weight:700;color:#3b82f6">Avançado</span></div><div class="sk-bar"><div class="sk-fill" style="width:92%;background:#2563eb"></div></div></div>
-    <div class="skill-card" style="border-left-color:var(--accent2)"><div class="sk-top"><span class="sk-name eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="sk8">Visio (Fluxogramas)</span></span><span style="font-size:11px;font-weight:700;color:var(--accent2)">Avançado</span></div><div class="sk-bar"><div class="sk-fill" style="width:80%;background:var(--accent2)"></div></div></div>
+    <div class="skill-card reveal"><div class="sk-top"><span class="sk-name">Power BI</span><span class="sk-level" style="color:#3b82f6">Avançado</span></div><div class="sk-bar"><div class="sk-fill" data-w="90" style="background:#2563eb"></div></div></div>
+    <div class="skill-card reveal" style="--lc:#e8a020"><div class="sk-top"><span class="sk-name">Excel / VBA</span><span class="sk-level" style="color:#e8a020">Avançado</span></div><div class="sk-bar"><div class="sk-fill" data-w="95" style="background:#e8a020"></div></div></div>
+    <div class="skill-card reveal" style="--lc:#8b5cf6"><div class="sk-top"><span class="sk-name">SQL</span><span class="sk-level" style="color:#8b5cf6">Avançado</span></div><div class="sk-bar"><div class="sk-fill" data-w="85" style="background:#8b5cf6"></div></div></div>
+    <div class="skill-card reveal" style="--lc:#10b981"><div class="sk-top"><span class="sk-name">SAP (Compras)</span><span class="sk-level" style="color:#10b981">Avançado</span></div><div class="sk-bar"><div class="sk-fill" data-w="88" style="background:#10b981"></div></div></div>
+    <div class="skill-card reveal" style="--lc:#10b981"><div class="sk-top"><span class="sk-name">Python</span><span class="sk-level" style="color:#10b981">Intermediário</span></div><div class="sk-bar"><div class="sk-fill" data-w="70" style="background:#10b981"></div></div></div>
+    <div class="skill-card reveal"><div class="sk-top"><span class="sk-name">Automação de Processos</span><span class="sk-level" style="color:var(--red)">Avançado</span></div><div class="sk-bar"><div class="sk-fill" data-w="85" style="background:var(--red)"></div></div></div>
+    <div class="skill-card reveal" style="--lc:#2563eb"><div class="sk-top"><span class="sk-name">Indicadores & KPIs</span><span class="sk-level" style="color:#3b82f6">Avançado</span></div><div class="sk-bar"><div class="sk-fill" data-w="92" style="background:#2563eb"></div></div></div>
+    <div class="skill-card reveal" style="--lc:#e8a020"><div class="sk-top"><span class="sk-name">Visio (Fluxogramas)</span><span class="sk-level" style="color:#e8a020">Avançado</span></div><div class="sk-bar"><div class="sk-fill" data-w="80" style="background:#e8a020"></div></div></div>
   </div>
 </section>
 
@@ -373,19 +467,51 @@ body.admin-mode #admin-save{display:block;}
   <h2>Evolução de Resultados</h2>
   <p class="sec-sub">De demandas manuais a um setor orientado a dados.</p>
   <div class="tl">
-    <div class="tl-item"><div class="tl-left"><div class="tl-dot" style="background:var(--accent)">📊</div></div><div class="tl-right"><div class="tl-date">Out 2025</div><div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl1t">Fundação dos Indicadores</span></div><div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl1b">Construção do set completo de KPIs: Lead Time, PMPF, Saving, Cost Avoidance, Produtividade. Base extraída do SAP via SQL.</span></div><div class="tl-tags"><span class="tl-tag">Power BI</span><span class="tl-tag">SQL</span><span class="tl-tag">SAP</span></div></div></div>
-    <div class="tl-item"><div class="tl-left"><div class="tl-dot" style="background:#10b981">🟢</div></div><div class="tl-right"><div class="tl-date">Nov 2025</div><div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl2t">Dashboards em Produção</span></div><div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl2b">Power BI Compras ao vivo. Planilha de linhas em atraso conectada em tempo real ao banco. Saving alimentando indicadores automaticamente.</span></div><div class="tl-tags"><span class="tl-tag">Power BI</span><span class="tl-tag">Excel</span><span class="tl-tag">Tempo real</span></div></div></div>
-    <div class="tl-item"><div class="tl-left"><div class="tl-dot" style="background:var(--accent2)">⚡</div></div><div class="tl-right"><div class="tl-date">Dez 2025</div><div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl3t">Automação do Processo</span></div><div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl3b">Planilha automatizada. E-mails diários por comprador e resumo para gestores. 2 colaboradores liberados. 100% de confiabilidade.</span></div><div class="tl-tags"><span class="tl-tag">VBA</span><span class="tl-tag">Python</span><span class="tl-tag">Outlook</span></div></div></div>
-    <div class="tl-item"><div class="tl-left"><div class="tl-dot" style="background:#8b5cf6">🚀</div></div><div class="tl-right"><div class="tl-date">Jan–Mar 2026</div><div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl4t">Expansão e Novos Projetos</span></div><div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl4b">Planilha consulta compradores com múltiplos usuários na rede. Treinamento do jovem aprendiz. Monitor de NFs. FUP automático em desenvolvimento.</span></div><div class="tl-tags"><span class="tl-tag">FUP Auto</span><span class="tl-tag">Monitor NF</span><span class="tl-tag">Treinamento</span></div></div></div>
+    <div class="tl-item reveal">
+      <div class="tl-left"><div class="tl-dot" style="border-color:var(--red)">📊</div></div>
+      <div class="tl-right">
+        <div class="tl-date">Out 2025</div>
+        <div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl1t">Fundação dos Indicadores</span></div>
+        <div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl1b">Construção do set completo de KPIs: Lead Time, PMPF, Saving, Cost Avoidance, Produtividade. Base extraída do SAP via SQL.</span></div>
+        <div class="tl-tags"><span class="tl-tag">Power BI</span><span class="tl-tag">SQL</span><span class="tl-tag">SAP</span></div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-d1">
+      <div class="tl-left"><div class="tl-dot" style="border-color:#10b981">🟢</div></div>
+      <div class="tl-right">
+        <div class="tl-date">Nov 2025</div>
+        <div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl2t">Dashboards em Produção</span></div>
+        <div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl2b">Power BI Compras ao vivo. Planilha de linhas em atraso conectada em tempo real ao banco. Saving alimentando indicadores automaticamente.</span></div>
+        <div class="tl-tags"><span class="tl-tag">Power BI</span><span class="tl-tag">Excel</span><span class="tl-tag">Tempo real</span></div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-d2">
+      <div class="tl-left"><div class="tl-dot" style="border-color:#e8a020">⚡</div></div>
+      <div class="tl-right">
+        <div class="tl-date">Dez 2025</div>
+        <div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl3t">Automação do Processo</span></div>
+        <div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl3b">Planilha automatizada. E-mails diários por comprador e resumo para gestores. 2 colaboradores liberados. 100% de confiabilidade.</span></div>
+        <div class="tl-tags"><span class="tl-tag">VBA</span><span class="tl-tag">Python</span><span class="tl-tag">Outlook</span></div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-d3">
+      <div class="tl-left"><div class="tl-dot" style="border-color:#8b5cf6">🚀</div></div>
+      <div class="tl-right">
+        <div class="tl-date">Jan–Mar 2026</div>
+        <div class="tl-title eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl4t">Expansão e Novos Projetos</span></div>
+        <div class="tl-body eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="tl4b">Planilha consulta compradores com múltiplos usuários na rede. Treinamento do jovem aprendiz. Monitor de NFs. FUP automático em desenvolvimento.</span></div>
+        <div class="tl-tags"><span class="tl-tag">FUP Auto</span><span class="tl-tag">Monitor NF</span><span class="tl-tag">Treinamento</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- CONTATO -->
+<!-- CONTACT -->
 <section id="contato">
   <div class="sec-label">Contato</div>
   <h2>Vamos conversar?</h2>
   <p class="sec-sub">Entre em contato diretamente pelo WhatsApp.</p>
-  <div class="contact-grid">
+  <div class="contact-grid reveal">
     <div class="c-cards">
       <div class="c-card"><div class="c-icon">👤</div><div><div class="c-label">Nome</div><div class="c-val eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="c-nome">Lucas Pereira Alves</span></div></div></div>
       <div class="c-card"><div class="c-icon">💼</div><div><div class="c-label">Cargo</div><div class="c-val eg"><span class="edit-hint">✏</span><span class="editable" contenteditable="false" data-key="c-cargo">Analista de Compras</span></div></div></div>
@@ -398,86 +524,57 @@ body.admin-mode #admin-save{display:block;}
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         Chamar no WhatsApp
       </a>
-      <p style="font-size:12px;color:#555;">(19) 99266-2486</p>
+      <p style="font-size:12px;color:var(--dim)">(19) 99266-2486</p>
     </div>
   </div>
 </section>
 
 <footer>
   <span>Portfólio · Lucas Pereira Alves · Analista de Compras</span>
-  <span>2026</span>
+  <span style="color:var(--red)">2026</span>
 </footer>
 
-<!-- ADMIN BADGE & SAVE -->
-<div id="admin-badge" onclick="logoutAdmin()">✏ Admin ativo — clique para sair</div>
-<button id="admin-save" onclick="saveAll()">💾 Salvar alterações</button>
-
 <script>
-/* ════════════════════════════
-   CONFIG
-════════════════════════════ */
-const ADMIN_PASS = 'lucas2026'; // ← MUDE AQUI SUA SENHA
+/* ════ CONFIG ════ */
+const ADMIN_PASS = 'lucas2026';
 let isAdmin = false;
 let projects = [];
+let currentProject = null;
+let galleryIdx = 0;
 let saveTimer = null;
 
-/* ════════════════════════════
-   PROJETOS DEFAULT
-════════════════════════════ */
-const DEFAULT_PROJECTS = [
-  {id:'p1',name:'Power BI — Compras',status:'done',desc:'Dashboard completo do setor: base SAP, pedidos recebidos, input de SC com filtros, banco de horas e PMPF (prazo médio de pagamento ao fornecedor).',impact:'⚡ Visibilidade em tempo real com filtros por comprador, mês e tipo de SC.',techs:['Power BI','SQL','SAP'],icon:'📊',img:''},
-  {id:'p2',name:'Indicadores de Compras',status:'done',desc:'10+ indicadores: Lead Time, PMPF, Saving, Cost Avoidance, Produtividade, Visão Comprador/Fornecedor/Categorias. NF emitida x não registrada.',impact:'⚡ Meta de 97% de produtividade monitorada mensalmente. Saving rastreado automaticamente.',techs:['Power BI','SQL / SAP','Excel'],icon:'📈',img:''},
-  {id:'p3',name:'Automação — Planilha Compradores',status:'done',desc:'Processo 100% automatizado: cada comprador recebe diariamente suas demandas. Gestores recebem visão consolidada. Logs garantem confiabilidade.',impact:'⚡ 2 colaboradores liberados de atividade manual. 100% de confiabilidade.',techs:['VBA / Excel','Python','E-mail Auto'],icon:'⚙️',img:''},
-  {id:'p4',name:'Planilha Consulta Compradores',status:'done',desc:'Base com todos os itens classificados por categoria. Referência principal de toda a rede para identificação de responsáveis por item.',impact:'⚡ Principal referência da rede para identificação de compradores por item.',techs:['Excel','SAP'],icon:'🗂️',img:''},
-  {id:'p5',name:'Fluxograma de Compras',status:'done',desc:'Fluxograma completo no Visio substituindo modelo anterior. Inclui fluxograma de Recon com mapeamento do melhor cenário operacional.',impact:'⚡ Documentação oficial do setor. Base para treinamentos e onboarding.',techs:['Visio','Processos'],icon:'🔵',img:''},
-  {id:'p6',name:'Extração SQL — Relatórios SAP',status:'done',desc:'Queries SQL para extração direta do SAP: relatórios por categoria/comprador, tabela Toyota, pedidos por faixa de valor e relatórios fiscais de NFs.',impact:'⚡ Elimina dependência de TI para relatórios operacionais.',techs:['SQL','SAP'],icon:'💾',img:''},
-  {id:'p7',name:'FUP Automático por Fornecedor',status:'wip',desc:'Follow-up automático disparado pela data de entrega de cada pedido. Elimina acompanhamento manual com alertas antes do vencimento.',impact:'🎯 Zero pedidos sem follow-up. Alerta automático antes do vencimento.',techs:['Python','VBA','SAP'],icon:'🚚',img:''},
-  {id:'p8',name:'Monitor de Notas Fiscais',status:'wip',desc:'Painel de NFs emitidas e não lançadas, com análise pós-recebimento e pós-pagamento. Workflow fiscal e relatório mensal.',impact:'🎯 100% das NFs lançadas no prazo. Identifica gargalos fiscais.',techs:['Power BI','SAP','Excel'],icon:'🔍',img:''}
+/* ════ DEFAULTS ════ */
+const DEFAULTS = [
+  {id:'p1',name:'Power BI — Compras',status:'done',desc:'Dashboard completo do setor: base SAP, pedidos recebidos, input de SC com filtros, banco de horas e PMPF (prazo médio de pagamento ao fornecedor).',impact:'⚡ Visibilidade em tempo real com filtros por comprador, mês e tipo de SC.',techs:['Power BI','SQL','SAP'],icon:'📊',photos:[]},
+  {id:'p2',name:'Indicadores de Compras',status:'done',desc:'10+ indicadores: Lead Time, PMPF, Saving, Cost Avoidance, Produtividade, Visão Comprador/Fornecedor/Categorias. NF emitida x não registrada.',impact:'⚡ Meta de 97% de produtividade monitorada mensalmente. Saving rastreado automaticamente.',techs:['Power BI','SQL','Excel'],icon:'📈',photos:[]},
+  {id:'p3',name:'Automação — Planilha Compradores',status:'done',desc:'Processo 100% automatizado: cada comprador recebe diariamente suas demandas. Gestores recebem visão consolidada. Logs garantem confiabilidade.',impact:'⚡ 2 colaboradores liberados de atividade manual. 100% de confiabilidade.',techs:['VBA','Python','E-mail Auto'],icon:'⚙️',photos:[]},
+  {id:'p4',name:'Planilha Consulta Compradores',status:'done',desc:'Base com todos os itens classificados por categoria. Referência principal de toda a rede para identificação de responsáveis por item.',impact:'⚡ Principal referência da rede para identificação de compradores por item.',techs:['Excel','SAP'],icon:'🗂️',photos:[]},
+  {id:'p5',name:'Fluxograma de Compras',status:'done',desc:'Fluxograma completo no Visio substituindo modelo anterior. Inclui fluxograma de Recon com mapeamento do melhor cenário operacional.',impact:'⚡ Documentação oficial do setor. Base para treinamentos e onboarding.',techs:['Visio','Processos'],icon:'🔵',photos:[]},
+  {id:'p6',name:'Extração SQL — Relatórios SAP',status:'done',desc:'Queries SQL para extração direta do SAP: relatórios por categoria/comprador, tabela Toyota, pedidos por faixa de valor e relatórios fiscais de NFs.',impact:'⚡ Elimina dependência de TI para relatórios operacionais.',techs:['SQL','SAP'],icon:'💾',photos:[]},
+  {id:'p7',name:'FUP Automático por Fornecedor',status:'wip',desc:'Follow-up automático disparado pela data de entrega de cada pedido. Elimina acompanhamento manual com alertas antes do vencimento.',impact:'🎯 Zero pedidos sem follow-up. Alerta automático antes do vencimento.',techs:['Python','VBA','SAP'],icon:'🚚',photos:[]},
+  {id:'p8',name:'Monitor de Notas Fiscais',status:'wip',desc:'Painel de NFs emitidas e não lançadas, com análise pós-recebimento e pós-pagamento. Workflow fiscal e relatório mensal.',impact:'🎯 100% das NFs lançadas no prazo. Identifica gargalos fiscais.',techs:['Power BI','SAP','Excel'],icon:'🔍',photos:[]}
 ];
 
-/* ════════════════════════════
-   STORAGE
-════════════════════════════ */
-function ls_set(k,v){try{localStorage.setItem('pf_'+k,typeof v==='string'?v:JSON.stringify(v));}catch(e){}}
-function ls_get(k,def){try{const v=localStorage.getItem('pf_'+k);if(v===null)return def;try{return JSON.parse(v);}catch{return v;}}catch{return def;}}
+/* ════ STORAGE ════ */
+const ls = {
+  set(k,v){try{localStorage.setItem('pf2_'+k,typeof v==='string'?v:JSON.stringify(v));}catch(e){}},
+  get(k,d){try{const v=localStorage.getItem('pf2_'+k);if(v===null)return d;try{return JSON.parse(v);}catch{return v;}}catch{return d;}}
+};
 
-/* ════════════════════════════
-   ADMIN AUTH
-════════════════════════════ */
-function toggleAdmin(){
-  if(isAdmin){logoutAdmin();}
-  else{openLogin();}
-}
-function openLogin(){
-  document.getElementById('login-modal').classList.add('show');
-  setTimeout(()=>document.getElementById('pwd-input').focus(),100);
-}
-function closeLogin(){
-  document.getElementById('login-modal').classList.remove('show');
-  document.getElementById('pwd-input').value='';
-  document.getElementById('login-err').style.display='none';
-  document.getElementById('pwd-input').classList.remove('error');
-}
+/* ════ ADMIN ════ */
+function toggleAdmin(){isAdmin?logoutAdmin():openLogin();}
+function openLogin(){document.getElementById('login-modal').classList.add('show');setTimeout(()=>document.getElementById('pwd-input').focus(),100);}
+function closeLogin(){document.getElementById('login-modal').classList.remove('show');document.getElementById('pwd-input').value='';document.getElementById('login-err').style.display='none';document.getElementById('pwd-input').classList.remove('error');}
 function tryLogin(){
-  const val=document.getElementById('pwd-input').value;
-  if(val===ADMIN_PASS){
-    isAdmin=true;
-    closeLogin();
-    enterAdminMode();
-  } else {
-    document.getElementById('login-err').style.display='block';
-    document.getElementById('pwd-input').classList.add('error');
-    document.getElementById('pwd-input').value='';
-    document.getElementById('pwd-input').focus();
-  }
+  if(document.getElementById('pwd-input').value===ADMIN_PASS){isAdmin=true;closeLogin();enterAdmin();}
+  else{document.getElementById('login-err').style.display='block';document.getElementById('pwd-input').classList.add('error');document.getElementById('pwd-input').value='';document.getElementById('pwd-input').focus();}
 }
-function enterAdminMode(){
+function enterAdmin(){
   document.body.classList.add('admin-mode');
   document.getElementById('admin-badge').classList.add('show');
   document.getElementById('admin-toggle').textContent='✏ Admin ON';
   document.querySelectorAll('.editable').forEach(el=>el.setAttribute('contenteditable','true'));
-  document.getElementById('proj-sub').textContent='Clique nas imagens para trocar. Clique nos textos para editar.';
-  showToast('✏ Modo admin ativado');
+  showToast('✏ Modo admin ativado — edite livremente!');
 }
 function logoutAdmin(){
   isAdmin=false;
@@ -485,183 +582,243 @@ function logoutAdmin(){
   document.getElementById('admin-badge').classList.remove('show');
   document.getElementById('admin-toggle').textContent='⚙ Admin';
   document.querySelectorAll('.editable').forEach(el=>el.setAttribute('contenteditable','false'));
-  document.getElementById('proj-sub').textContent='Projetos reais entregues no setor de Compras.';
-  saveAll(true);
-  showToast('👁 Modo visitante');
+  saveAll(true);showToast('👁 Modo visitante');
 }
 function adminOnly(fn){if(isAdmin)fn();}
 
-/* ════════════════════════════
-   SAVE
-════════════════════════════ */
+/* ════ SAVE ════ */
 function saveAll(silent){
   const bar=document.getElementById('save-bar');
-  bar.className='saving'; bar.style.opacity='1';
+  bar.className='saving';bar.style.opacity='1';
   setTimeout(()=>bar.className='saved',300);
-  setTimeout(()=>{bar.className='done';},900);
+  setTimeout(()=>bar.className='done',900);
   setTimeout(()=>{bar.className='';bar.style.opacity='';},1500);
-
-  document.querySelectorAll('[data-key]').forEach(el=>ls_set(el.dataset.key,el.innerHTML));
-  ls_set('projects',projects);
+  document.querySelectorAll('[data-key]').forEach(el=>ls.set(el.dataset.key,el.innerHTML));
+  ls.set('projects',projects);
   if(!silent)showToast('✅ Salvo com sucesso!');
 }
-function autoSave(){
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>saveAll(true),1800);
-}
+function autoSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveAll(true),1800);}
 
-/* ════════════════════════════
-   PHOTOS
-════════════════════════════ */
+/* ════ PHOTO (PROFILE) ════ */
 function handlePhoto(event,key){
-  const file=event.target.files[0];
-  if(!file)return;
+  const file=event.target.files[0];if(!file)return;
   const reader=new FileReader();
-  reader.onload=function(e){
+  reader.onload=e=>{
     const data=e.target.result;
     const img=document.getElementById(key);
     if(img){img.src=data;img.classList.add('loaded');}
     document.querySelector('#hero-photo-wrap .ph-ph').style.display='none';
-    try{localStorage.setItem('pf_photo_'+key,data);}catch(e){showToast('⚠ Foto grande demais para salvar');}
-    showToast('📷 Foto salva!');
-  };
-  reader.readAsDataURL(file);
-}
-function handleCardPhoto(event,cardId){
-  const file=event.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=function(e){
-    const data=e.target.result;
-    const imgEl=document.getElementById('cimg_'+cardId);
-    if(imgEl){imgEl.src=data;imgEl.classList.add('loaded');}
-    const icon=document.getElementById('cicon_'+cardId);
-    const hint=document.getElementById('chint_'+cardId);
-    if(icon)icon.style.display='none';
-    if(hint)hint.style.display='none';
-    const p=projects.find(x=>x.id===cardId);
-    if(p)p.img=data;
-    autoSave();
-    showToast('📷 Imagem do projeto salva!');
+    try{localStorage.setItem('pf2_photo_'+key,data);}catch(ex){showToast('⚠ Foto muito grande para salvar localmente.');}
+    showToast('📷 Foto do perfil salva!');
   };
   reader.readAsDataURL(file);
 }
 
-/* ════════════════════════════
-   PROJECTS
-════════════════════════════ */
+/* ════ RENDER CARDS ════ */
 function renderProjects(){
   const grid=document.getElementById('proj-grid');
   grid.innerHTML='';
   projects.forEach(p=>{
-    const hasImg=p.img&&p.img.length>0;
+    const hasPhotos=p.photos&&p.photos.length>0;
     const card=document.createElement('div');
-    card.className='proj-card'; card.id='card_'+p.id;
+    card.className='proj-card reveal';
+    card.id='card_'+p.id;
     card.innerHTML=`
-      <div class="proj-img-wrap">
-        <input type="file" accept="image/*" onchange="handleCardPhoto(event,'${p.id}')">
-        <div class="pi-icon" id="cicon_${p.id}" ${hasImg?'style="display:none"':''}>${p.icon||'🖼️'}</div>
-        <div class="pi-hint" id="chint_${p.id}" ${hasImg?'style="display:none"':''}>Clique para adicionar imagem</div>
-        <div class="pi-ov">📷 Trocar imagem</div>
-        <img id="cimg_${p.id}" alt="" ${hasImg?`src="${p.img}" class="loaded"`:''}> 
+      <div class="pc-img-wrap" onclick="openModal('${p.id}')">
+        ${hasPhotos?`<img src="${p.photos[0]}" class="loaded" alt="">`:``}
+        <div class="pc-icon" style="${hasPhotos?'display:none':''}"><span>${p.icon||'🖼️'}</span></div>
+        ${hasPhotos&&p.photos.length>1?`<div class="pc-count">📷 ${p.photos.length} fotos</div>`:''}
+        <div class="pc-ov"><span class="pc-ov-label">Ver projeto ↗</span></div>
       </div>
-      <div class="proj-body">
-        <div class="proj-top">
-          <div class="proj-name eg">
-            <span class="edit-hint">✏</span>
-            <span class="editable" contenteditable="${isAdmin}" onblur="updP('${p.id}','name',this.innerHTML)">${p.name}</span>
-          </div>
+      <div class="pc-body">
+        <div class="pc-top">
+          <div class="pc-name">${p.name}</div>
           <span class="badge badge-${p.status}">${p.status==='done'?'Concluído':'Em andamento'}</span>
         </div>
-        <p class="proj-desc eg">
-          <span class="edit-hint">✏</span>
-          <span class="editable" contenteditable="${isAdmin}" onblur="updP('${p.id}','desc',this.innerHTML)">${p.desc}</span>
-        </p>
-        <div class="proj-impact eg">
-          <span class="edit-hint">✏</span>
-          <span class="editable" contenteditable="${isAdmin}" onblur="updP('${p.id}','impact',this.innerHTML)">${p.impact}</span>
-        </div>
-        <div class="proj-techs">${p.techs.map(t=>`<span class="tech">${t}</span>`).join('')}</div>
-        <button class="proj-del" onclick="delCard('${p.id}')">✕ remover</button>
+        <p class="pc-desc">${p.desc}</p>
+        <div class="pc-techs">${p.techs.map(t=>`<span class="tech">${t}</span>`).join('')}</div>
+        <button class="proj-del" onclick="event.stopPropagation();delCard('${p.id}')">✕ remover</button>
       </div>`;
     grid.appendChild(card);
   });
+  observeReveal();
 }
-function updP(id,field,val){
-  const p=projects.find(x=>x.id===id);
-  if(p){p[field]=val;autoSave();}
-}
+function delCard(id){if(!confirm('Remover este projeto?'))return;projects=projects.filter(p=>p.id!==id);renderProjects();autoSave();}
 function addCard(){
   const id='p'+Date.now();
-  projects.push({id,name:'Novo Projeto',status:'done',desc:'Descreva o projeto aqui.',impact:'⚡ Impacto gerado.',techs:['Ferramenta'],icon:'🖼️',img:''});
+  projects.push({id,name:'Novo Projeto',status:'done',desc:'Descreva o projeto aqui.',impact:'⚡ Impacto gerado.',techs:['Ferramenta'],icon:'🖼️',photos:[]});
   renderProjects();
   setTimeout(()=>{const c=document.getElementById('card_'+id);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},80);
   autoSave();
 }
-function delCard(id){
-  if(!confirm('Remover este projeto?'))return;
-  projects=projects.filter(p=>p.id!==id);
-  renderProjects();
-  autoSave();
-}
 
-/* ════════════════════════════
-   TOAST
-════════════════════════════ */
-function showToast(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2600);
+/* ════ MODAL ════ */
+function openModal(id){
+  currentProject=projects.find(p=>p.id===id);
+  if(!currentProject)return;
+  const p=currentProject;
+  document.getElementById('modal-name-el').innerHTML=p.name;
+  document.getElementById('modal-desc-el').innerHTML=p.desc;
+  document.getElementById('modal-impact-el').innerHTML=p.impact;
+  const badge=document.getElementById('modal-badge');
+  badge.className='badge badge-'+p.status;
+  badge.textContent=p.status==='done'?'Concluído':'Em andamento';
+  document.getElementById('modal-techs').innerHTML=p.techs.map(t=>`<span class="modal-tech">${t}</span>`).join('');
+  document.getElementById('mg-icon').textContent=p.icon||'📊';
+  if(isAdmin){
+    document.getElementById('modal-name-el').setAttribute('contenteditable','true');
+    document.getElementById('modal-desc-el').setAttribute('contenteditable','true');
+    document.getElementById('modal-impact-el').setAttribute('contenteditable','true');
+  }
+  galleryIdx=0;
+  renderGallery();
+  document.getElementById('proj-modal').classList.add('show');
+  document.body.style.overflow='hidden';
 }
-
-/* ════════════════════════════
-   AUTO-SAVE ON EDIT
-════════════════════════════ */
-document.addEventListener('input',e=>{
-  if(e.target.classList.contains('editable'))autoSave();
+function closeModal(){
+  document.getElementById('proj-modal').classList.remove('show');
+  document.body.style.overflow='';
+  currentProject=null;
+  ['modal-name-el','modal-desc-el','modal-impact-el'].forEach(id=>{document.getElementById(id).setAttribute('contenteditable','false');});
+}
+function handleModalBg(e){if(e.target===document.getElementById('proj-modal'))closeModal();}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('proj-modal').classList.contains('show'))return;
+  if(e.key==='Escape')closeModal();
+  if(e.key==='ArrowLeft')galleryNav(-1);
+  if(e.key==='ArrowRight')galleryNav(1);
 });
 
-/* ════════════════════════════
-   INIT
-════════════════════════════ */
-async function delay(ms){return new Promise(r=>setTimeout(r,ms));}
-
-async function init(){
-  const lf=document.getElementById('lf');
-  const lt=document.getElementById('lt');
-
-  lf.style.width='30%'; await delay(150);
-  lt.textContent='Restaurando textos...';
-  lf.style.width='55%';
-
-  document.querySelectorAll('[data-key]').forEach(el=>{
-    const saved=ls_get(el.dataset.key,null);
-    if(saved)el.innerHTML=saved;
-    el.setAttribute('contenteditable','false');
-  });
-
-  lf.style.width='72%'; lt.textContent='Carregando projetos...'; await delay(150);
-
-  const saved=ls_get('projects',null);
-  projects=(saved&&Array.isArray(saved)&&saved.length>0)?saved:JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
-  renderProjects();
-
-  lf.style.width='88%'; lt.textContent='Restaurando fotos...'; await delay(150);
-
-  const hp=localStorage.getItem('pf_photo_hero-photo');
-  if(hp){
-    const img=document.getElementById('hero-photo');
-    if(img){img.src=hp;img.classList.add('loaded');}
-    const ph=document.querySelector('#hero-photo-wrap .ph-ph');
-    if(ph)ph.style.display='none';
+/* ════ GALLERY ════ */
+function renderGallery(){
+  if(!currentProject)return;
+  const photos=currentProject.photos||[];
+  const gallery=document.getElementById('mg-gallery');
+  const thumbsDiv=document.getElementById('mg-thumbs');
+  const empty=document.getElementById('mg-empty');
+  // clear old images
+  gallery.querySelectorAll('.mg-img').forEach(el=>el.remove());
+  thumbsDiv.querySelectorAll('.mg-thumb').forEach(el=>el.remove());
+  const addBtn=document.getElementById('mg-add-btn');
+  if(photos.length===0){
+    empty.style.display='flex';
+    document.getElementById('mg-prev').style.display='none';
+    document.getElementById('mg-next').style.display='none';
+    document.getElementById('mg-counter').style.display='none';
+    document.getElementById('mg-del-photo').style.display='none';
+    thumbsDiv.style.display='none';
+    if(isAdmin){thumbsDiv.style.display='flex';}
+  } else {
+    empty.style.display='none';
+    thumbsDiv.style.display='flex';
+    photos.forEach((src,i)=>{
+      const img=document.createElement('img');
+      img.className='mg-img'+(i===galleryIdx?' active':'');
+      img.src=src;img.alt='';
+      gallery.insertBefore(img,document.getElementById('mg-prev'));
+      const thumb=document.createElement('img');
+      thumb.className='mg-thumb'+(i===galleryIdx?' active':'');
+      thumb.src=src;
+      thumb.onclick=()=>goSlide(i);
+      thumbsDiv.insertBefore(thumb,addBtn);
+    });
+    const multi=photos.length>1;
+    document.getElementById('mg-prev').style.display=multi?'flex':'none';
+    document.getElementById('mg-next').style.display=multi?'flex':'none';
+    const ctr=document.getElementById('mg-counter');
+    ctr.style.display=multi?'block':'none';
+    ctr.textContent=`${galleryIdx+1} / ${photos.length}`;
+    document.getElementById('mg-del-photo').style.display=isAdmin?'block':'none';
   }
-
-  lf.style.width='100%'; lt.textContent='Pronto!'; await delay(350);
-  const loading=document.getElementById('loading');
-  loading.classList.add('fade');
-  setTimeout(()=>loading.style.display='none',600);
+}
+function galleryNav(dir){
+  if(!currentProject||!currentProject.photos.length)return;
+  galleryIdx=(galleryIdx+dir+currentProject.photos.length)%currentProject.photos.length;
+  updateSlide();
+}
+function goSlide(i){galleryIdx=i;updateSlide();}
+function updateSlide(){
+  document.querySelectorAll('.mg-img').forEach((el,i)=>el.classList.toggle('active',i===galleryIdx));
+  document.querySelectorAll('.mg-thumb').forEach((el,i)=>el.classList.toggle('active',i===galleryIdx));
+  const ctr=document.getElementById('mg-counter');
+  if(ctr&&currentProject)ctr.textContent=`${galleryIdx+1} / ${currentProject.photos.length}`;
+}
+function handleModalPhoto(event){
+  if(!currentProject)return;
+  const files=Array.from(event.target.files);if(!files.length)return;
+  let n=0;
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      if(!currentProject.photos)currentProject.photos=[];
+      currentProject.photos.push(e.target.result);n++;
+      if(n===files.length){galleryIdx=currentProject.photos.length-1;renderGallery();renderProjects();autoSave();showToast(`📷 ${n} foto(s) adicionada(s)!`);}
+    };reader.readAsDataURL(file);
+  });
+  event.target.value='';
+}
+function deleteCurrentPhoto(){
+  if(!currentProject||!currentProject.photos.length)return;
+  if(!confirm('Remover esta foto?'))return;
+  currentProject.photos.splice(galleryIdx,1);
+  galleryIdx=Math.max(0,galleryIdx-1);
+  renderGallery();renderProjects();autoSave();
+  showToast('🗑 Foto removida.');
+}
+function modalBlur(field,elId){
+  if(!currentProject||!isAdmin)return;
+  currentProject[field]=document.getElementById(elId).innerHTML;
+  renderProjects();autoSave();
+}
+function focusEl(id){const el=document.getElementById(id);if(!el)return;el.focus();const r=document.createRange();r.selectNodeContents(el);const s=window.getSelection();s.removeAllRanges();s.addRange(r);}
+function toggleModalStatus(){
+  if(!currentProject)return;
+  currentProject.status=currentProject.status==='done'?'wip':'done';
+  const badge=document.getElementById('modal-badge');
+  badge.className='badge badge-'+currentProject.status;
+  badge.textContent=currentProject.status==='done'?'Concluído':'Em andamento';
+  renderProjects();autoSave();
 }
 
+/* ════ TOAST ════ */
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+/* ════ REVEAL ════ */
+function observeReveal(){
+  const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});},{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+
+/* ════ SKILL BARS ════ */
+function initSkillBars(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.sk-fill[data-w]').forEach(b=>{b.style.width=b.dataset.w+'%';});io.unobserve(e.target);}});
+  },{threshold:0.2});
+  document.querySelectorAll('#habilidades').forEach(el=>io.observe(el));
+}
+
+/* ════ AUTO SAVE ════ */
+document.addEventListener('input',e=>{if(e.target.classList.contains('editable'))autoSave();});
+
+/* ════ INIT ════ */
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function init(){
+  const lf=document.getElementById('lf'),lt=document.getElementById('lt');
+  lf.style.width='25%';await delay(120);
+  lt.textContent='Restaurando textos...';lf.style.width='52%';await delay(140);
+  document.querySelectorAll('[data-key]').forEach(el=>{const s=ls.get(el.dataset.key,null);if(s)el.innerHTML=s;el.setAttribute('contenteditable','false');});
+  lt.textContent='Carregando projetos...';lf.style.width='72%';await delay(140);
+  const saved=ls.get('projects',null);
+  projects=(saved&&Array.isArray(saved)&&saved.length>0)?saved:JSON.parse(JSON.stringify(DEFAULTS));
+  renderProjects();
+  lt.textContent='Restaurando fotos...';lf.style.width='90%';await delay(140);
+  const hp=localStorage.getItem('pf2_photo_hero-photo');
+  if(hp){const img=document.getElementById('hero-photo');if(img){img.src=hp;img.classList.add('loaded');}const ph=document.querySelector('#hero-photo-wrap .ph-ph');if(ph)ph.style.display='none';}
+  lf.style.width='100%';lt.textContent='Pronto!';await delay(360);
+  document.getElementById('loading').classList.add('fade');
+  setTimeout(()=>document.getElementById('loading').style.display='none',650);
+  observeReveal();initSkillBars();
+}
 window.addEventListener('load',init);
 window.addEventListener('beforeunload',()=>{if(isAdmin)saveAll(true);});
 </script>
